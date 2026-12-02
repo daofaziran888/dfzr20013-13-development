@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.procurement.router import router as procurement_router
 from app.routers import ROUTERS
 from app.store import store
 
@@ -33,6 +34,10 @@ def overview() -> dict[str, object]:
     """运营概览：把各业务模块的待处理量汇总成看板卡片。"""
     return store.overview()
 
+
+# 采购域固定路径必须先于通用资源路由 /api/{module} 注册，
+# 否则 /api/procurement/... 会被动态模块路径抢先匹配。
+app.include_router(procurement_router)
 
 # 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
 # 否则固定路径会被动态路径抢先匹配。
